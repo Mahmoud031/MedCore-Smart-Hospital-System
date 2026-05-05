@@ -8,19 +8,26 @@ namespace MedCoreSmartHospitalSystem.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<Doctor> builder)
         {
-            builder.Property(x => x.LicenseNumber)
+            builder.Property(d => d.LicenseNumber)
                 .IsRequired()
                 .HasMaxLength(50);
 
-            builder.HasIndex(x => x.LicenseNumber)
-                .IsUnique();
-
-            builder.Property(x => x.HourRate)
+            builder.Property(d => d.HourRate)
                 .HasColumnType("decimal(18,2)");
 
-            builder.HasOne(x => x.Specialty)
-                .WithMany(x => x.Doctors)
-                .HasForeignKey(x => x.SpecialtyId)
+            builder.Property(d => d.YearsOfExperience)
+                .HasDefaultValue(0);
+
+            builder.Property(d => d.Bio)
+                .HasMaxLength(1000);
+
+            builder.HasIndex(d => d.LicenseNumber)
+                .IsUnique()
+                .HasFilter("[LicenseNumber] IS NOT NULL AND [IsDeleted] = 0");
+
+            builder.HasOne(d => d.Specialty)
+                .WithMany(s => s.Doctors)
+                .HasForeignKey(d => d.SpecialtyId)
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }

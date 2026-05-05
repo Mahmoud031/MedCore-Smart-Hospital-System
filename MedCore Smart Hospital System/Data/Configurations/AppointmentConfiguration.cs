@@ -19,6 +19,18 @@ namespace MedCoreSmartHospitalSystem.Data.Configurations
             builder.Property(x => x.CancellationReason)
                 .HasMaxLength(500);
 
+            builder.Property(x => x.DiagnosisTitle)
+                .HasMaxLength(120);
+
+            builder.Property(x => x.DiagnosisSummary)
+                .HasMaxLength(1500);
+
+            builder.Property(x => x.DoctorNotes)
+                .HasMaxLength(3000);
+
+            builder.Property(x => x.TreatmentPlan)
+                .HasMaxLength(2000);
+
             builder.HasOne(x => x.Patient)
                 .WithMany(x => x.Appointments)
                 .HasForeignKey(x => x.PatientId)

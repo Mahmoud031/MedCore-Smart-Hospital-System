@@ -39,6 +39,21 @@ namespace MedCore_Smart_Hospital_System.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GETDATE()");
 
+                    b.Property<string>("DiagnosisSummary")
+                        .HasMaxLength(1500)
+                        .HasColumnType("nvarchar(1500)");
+
+                    b.Property<string>("DiagnosisTitle")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("DoctorNotes")
+                        .HasMaxLength(3000)
+                        .HasColumnType("nvarchar(3000)");
+
+                    b.Property<DateTime?>("FollowUpDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<bool>("IsDeleted")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
@@ -58,6 +73,10 @@ namespace MedCore_Smart_Hospital_System.Migrations
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TreatmentPlan")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
 
                     b.Property<byte[]>("Version")
                         .IsConcurrencyToken()
@@ -276,10 +295,15 @@ namespace MedCore_Smart_Hospital_System.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
-                        .HasDefaultValueSql("GETDATE()");
+                        .HasDefaultValueSql("GETUTCDATE()");
 
                     b.Property<DateTime>("DateOfBirth")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("FullName")
                         .IsRequired()
@@ -288,7 +312,8 @@ namespace MedCore_Smart_Hospital_System.Migrations
 
                     b.Property<string>("Gender")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<bool>("IsDeleted")
                         .ValueGeneratedOnAdd()
@@ -298,12 +323,17 @@ namespace MedCore_Smart_Hospital_System.Migrations
                     b.Property<DateTime>("LastModified")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
-                        .HasDefaultValueSql("GETDATE()");
+                        .HasDefaultValueSql("GETUTCDATE()");
 
                     b.Property<string>("NationalId")
                         .IsRequired()
                         .HasMaxLength(14)
                         .HasColumnType("nvarchar(14)");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("ProfileImage")
                         .HasMaxLength(500)
@@ -322,12 +352,17 @@ namespace MedCore_Smart_Hospital_System.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Email")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
+
                     b.HasIndex("NationalId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
 
                     b.ToTable("Users", null, t =>
                         {
-                            t.HasCheckConstraint("CK_Users_DateOfBirth", "[DateOfBirth] < GETDATE()");
+                            t.HasCheckConstraint("CK_Users_DateOfBirth", "[DateOfBirth] < GETUTCDATE()");
                         });
 
                     b.HasDiscriminator<string>("UserType").HasValue("User");
@@ -338,6 +373,10 @@ namespace MedCore_Smart_Hospital_System.Migrations
             modelBuilder.Entity("MedCoreSmartHospitalSystem.models.Doctor", b =>
                 {
                     b.HasBaseType("MedCoreSmartHospitalSystem.models.User");
+
+                    b.Property<string>("Bio")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<DateTime>("HireDate")
                         .HasColumnType("datetime2");
@@ -353,15 +392,20 @@ namespace MedCore_Smart_Hospital_System.Migrations
                     b.Property<int>("SpecialtyId")
                         .HasColumnType("int");
 
+                    b.Property<int>("YearsOfExperience")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
                     b.HasIndex("LicenseNumber")
                         .IsUnique()
-                        .HasFilter("[LicenseNumber] IS NOT NULL");
+                        .HasFilter("[LicenseNumber] IS NOT NULL AND [IsDeleted] = 0");
 
                     b.HasIndex("SpecialtyId");
 
                     b.ToTable(t =>
                         {
-                            t.HasCheckConstraint("CK_Users_DateOfBirth", "[DateOfBirth] < GETDATE()");
+                            t.HasCheckConstraint("CK_Users_DateOfBirth", "[DateOfBirth] < GETUTCDATE()");
                         });
 
                     b.HasDiscriminator().HasValue("Doctor");
@@ -377,7 +421,7 @@ namespace MedCore_Smart_Hospital_System.Migrations
 
                     b.ToTable(t =>
                         {
-                            t.HasCheckConstraint("CK_Users_DateOfBirth", "[DateOfBirth] < GETDATE()");
+                            t.HasCheckConstraint("CK_Users_DateOfBirth", "[DateOfBirth] < GETUTCDATE()");
                         });
 
                     b.HasDiscriminator().HasValue("Patient");

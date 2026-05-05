@@ -11,6 +11,12 @@ namespace MedCoreSmartHospitalSystem.models
         public AppointmentStatus Status { get; set; }
         public string? CancellationReason { get; set; }
 
+        public string? DiagnosisTitle { get; set; }
+        public string? DiagnosisSummary { get; set; }
+        public string? DoctorNotes { get; set; }
+        public string? TreatmentPlan { get; set; }
+        public DateTime? FollowUpDate { get; set; }
+
         public Patient Patient { get; set; } = null!;
         public DoctorSchedule Schedule { get; set; } = null!;
         public ICollection<Prescription> Prescriptions { get; set; } = new HashSet<Prescription>();

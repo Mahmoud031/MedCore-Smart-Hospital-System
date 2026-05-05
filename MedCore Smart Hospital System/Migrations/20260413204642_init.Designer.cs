@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace MedCore_Smart_Hospital_System.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260314181550_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20260413204642_init")]
+    partial class init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -279,7 +279,7 @@ namespace MedCore_Smart_Hospital_System.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
-                        .HasDefaultValueSql("GETDATE()");
+                        .HasDefaultValueSql("GETUTCDATE()");
 
                     b.Property<DateTime>("DateOfBirth")
                         .HasColumnType("datetime2");
@@ -291,7 +291,8 @@ namespace MedCore_Smart_Hospital_System.Migrations
 
                     b.Property<string>("Gender")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<bool>("IsDeleted")
                         .ValueGeneratedOnAdd()
@@ -301,7 +302,7 @@ namespace MedCore_Smart_Hospital_System.Migrations
                     b.Property<DateTime>("LastModified")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
-                        .HasDefaultValueSql("GETDATE()");
+                        .HasDefaultValueSql("GETUTCDATE()");
 
                     b.Property<string>("NationalId")
                         .IsRequired()
@@ -326,11 +327,12 @@ namespace MedCore_Smart_Hospital_System.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("NationalId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
 
                     b.ToTable("Users", null, t =>
                         {
-                            t.HasCheckConstraint("CK_Users_DateOfBirth", "[DateOfBirth] < GETDATE()");
+                            t.HasCheckConstraint("CK_Users_DateOfBirth", "[DateOfBirth] < GETUTCDATE()");
                         });
 
                     b.HasDiscriminator<string>("UserType").HasValue("User");
@@ -358,13 +360,13 @@ namespace MedCore_Smart_Hospital_System.Migrations
 
                     b.HasIndex("LicenseNumber")
                         .IsUnique()
-                        .HasFilter("[LicenseNumber] IS NOT NULL");
+                        .HasFilter("[LicenseNumber] IS NOT NULL AND [IsDeleted] = 0");
 
                     b.HasIndex("SpecialtyId");
 
                     b.ToTable(t =>
                         {
-                            t.HasCheckConstraint("CK_Users_DateOfBirth", "[DateOfBirth] < GETDATE()");
+                            t.HasCheckConstraint("CK_Users_DateOfBirth", "[DateOfBirth] < GETUTCDATE()");
                         });
 
                     b.HasDiscriminator().HasValue("Doctor");
@@ -380,7 +382,7 @@ namespace MedCore_Smart_Hospital_System.Migrations
 
                     b.ToTable(t =>
                         {
-                            t.HasCheckConstraint("CK_Users_DateOfBirth", "[DateOfBirth] < GETDATE()");
+                            t.HasCheckConstraint("CK_Users_DateOfBirth", "[DateOfBirth] < GETUTCDATE()");
                         });
 
                     b.HasDiscriminator().HasValue("Patient");

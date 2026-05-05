@@ -10,45 +10,52 @@ namespace MedCoreSmartHospitalSystem.Data.Configurations
         {
             builder.ToTable("Users");
 
-            builder.HasKey(x => x.Id);
+            builder.HasKey(u => u.Id);
 
-            builder.Property(x => x.FullName)
+            builder.Property(u => u.FullName)
                 .IsRequired()
                 .HasMaxLength(150);
 
-            builder.Property(x => x.NationalId)
+            builder.Property(u => u.NationalId)
                 .IsRequired()
                 .HasMaxLength(14);
 
-            builder.HasIndex(x => x.NationalId)
-                .IsUnique();
+            builder.Property(u => u.Email)
+                .IsRequired()
+                .HasMaxLength(200);
 
-            builder.Property(x => x.ProfileImage)
+            builder.Property(u => u.PasswordHash)
+                .IsRequired()
                 .HasMaxLength(500);
 
-            builder.Property(x => x.Gender)
+            builder.Property(u => u.ProfileImage)
+                .HasMaxLength(500);
+
+            builder.Property(u => u.Gender)
                 .HasConversion<string>()
-                .IsRequired();
+                .HasMaxLength(20);
 
-            builder.Property(x => x.DateOfBirth)
-                .IsRequired();
-
-            builder.ToTable(t =>
-            {
-                t.HasCheckConstraint("CK_Users_DateOfBirth", "[DateOfBirth] < GETDATE()");
-            });
-
-            builder.Property(x => x.IsDeleted)
+            builder.Property(u => u.IsDeleted)
                 .HasDefaultValue(false);
 
-            builder.Property(x => x.LastModified)
-                .HasDefaultValueSql("GETDATE()");
+            builder.Property(u => u.LastModified)
+                .HasDefaultValueSql("GETUTCDATE()");
 
-            builder.Property(x => x.Version)
+            builder.Property(u => u.Version)
                 .IsRowVersion();
 
             builder.Property<DateTime>("CreatedAt")
-                .HasDefaultValueSql("GETDATE()");
+                .HasDefaultValueSql("GETUTCDATE()");
+
+            builder.HasIndex(u => u.NationalId)
+                .IsUnique()
+                .HasFilter("[IsDeleted] = 0");
+
+            builder.HasIndex(u => u.Email)
+                .IsUnique()
+                .HasFilter("[IsDeleted] = 0");
+
+            builder.HasCheckConstraint("CK_Users_DateOfBirth", "[DateOfBirth] < GETUTCDATE()");
 
             builder.HasDiscriminator<string>("UserType")
                 .HasValue<Doctor>("Doctor")
